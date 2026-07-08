@@ -12,7 +12,9 @@ const JobShcema = new mongoose.Schema({
   AdditionalInfo: String,
   CTC: String,
   StartDate: String,
-  createAt: {
+  startDate: String,
+  numberOfOpening: String,
+  createdAt: {
     type: Date,
     default: Date.now,
   },

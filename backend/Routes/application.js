@@ -1,45 +1,34 @@
 const express = require("express");
 const router = express.Router();
-const application = require("../Model/Application");
+const Application = require("../Model/Application");
 
 router.post("/", async (req, res) => {
-  const applicationipdata = new application({
-    company: req.body.company,
-    category: req.body.category,
-    coverLetter: req.body.coverLetter,
-    user: req.body.user,
-    Application: req.body.Application,
-    body: req.body.body,
-  });
-  await applicationipdata
-    .save()
-    .then((data) => {
-      res.send(data);
-    })
-    .catch((error) => {
-      console.log(error);
-    });
+  try {
+    const data = await Application.create(req.body);
+    res.status(201).json(data);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
 });
 router.get("/", async (req, res) => {
   try {
-    const data = await application.find();
-    res.json(data).status(200);
+    const data = await Application.find().sort({ createdAt: -1 });
+    res.status(200).json(data);
   } catch (error) {
-    console.log(error);
-    res.status(404).json({ error: "internal server error" });
+    res.status(500).json({ error: "Failed to fetch applications" });
   }
 });
 router.get("/:id", async (req, res) => {
   const { id } = req.params;
   try {
-    const data = await application.findById(id);
+    const data = await Application.findById(id);
     if (!data) {
-      res.status(404).json({ error: "application not found" });
+      return res.status(404).json({ error: "Application not found" });
     }
-    res.json(data).status(200);
+    res.status(200).json(data);
   } catch (error) {
-    console.log(error);
-    res.status(404).json({ error: "internal server error" });
+    const status = error.name === "CastError" ? 400 : 500;
+    res.status(status).json({ error: status === 400 ? "Invalid application ID" : "Failed to fetch application" });
   }
 });
 router.put("/:id", async (req, res) => {
@@ -51,11 +40,10 @@ router.put("/:id", async (req, res) => {
   } else if (action === "rejected") {
     status = "rejected";
   } else {
-    res.status(404).json({ error: "Invalid action" });
-    return;
+    return res.status(400).json({ error: "Invalid action" });
   }
   try {
-    const updateapplication = await application.findByIdAndUpdate(
+    const updateapplication = await Application.findByIdAndUpdate(
       id,
       { $set: { status } },
       { new: true }
@@ -64,9 +52,10 @@ router.put("/:id", async (req, res) => {
       res.status(404).json({ error: "Not able to update the application" });
       return;
     }
-    res.status(200).json({ sucess: true, data: updateapplication });
+    res.status(200).json({ success: true, data: updateapplication });
   } catch (error) {
-    res.status(500).json({ error: "internal server error" });
+    const status = error.name === "CastError" ? 400 : 500;
+    res.status(status).json({ error: status === 400 ? "Invalid application ID" : "Failed to update application" });
   }
 });
 module.exports = router;

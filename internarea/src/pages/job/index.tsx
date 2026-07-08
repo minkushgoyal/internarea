@@ -1,16 +1,17 @@
 import axios from "axios";
 import {
   ArrowUpRight,
-  Calendar,
   Clock,
   DollarSign,
   Filter,
+  Loader2,
   Pin,
   PlayCircle,
   X,
 } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
+import { API_URL } from "@/config/api";
 
 const index = () => {
   // const filteredJobs = [
@@ -114,6 +115,8 @@ const index = () => {
   //   },
   // ];
   const [filteredjob, setfilteredjobs] = useState<any>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
   const [isFiltervisible, setisFiltervisible] = useState(false);
   const [filter, setfilters] = useState({
     category: "",
@@ -127,21 +130,27 @@ const index = () => {
   useEffect(()=>{
     const fetchdata=async()=>{
       try {
-        const res=await axios.get( "https://internshala-clone-y2p2.onrender.com/api/job")     
-        setjob(res.data)
-        setfilteredjobs(res.data)
+        setIsLoading(true);
+        setError("");
+        const res = await axios.get(`${API_URL}/job`);
+        const jobs = Array.isArray(res.data) ? res.data : [];
+        setjob(jobs)
+        setfilteredjobs(jobs)
       } catch (error) {
         console.log(error)
+        setError("Unable to load jobs.");
+      } finally {
+        setIsLoading(false);
       }
     }
     fetchdata()
   },[])
   useEffect(() => {
     const filtered = filteredJobs.filter((job:any) => {
-      const matchesCategory = job.category
+      const matchesCategory = (job.category || "")
         .toLowerCase()
         .includes(filter.category.toLowerCase());
-      const matchesLocation = job.location
+      const matchesLocation = (job.location || "")
         .toLowerCase()
         .includes(filter.location.toLowerCase());
       return matchesCategory && matchesLocation;
@@ -289,7 +298,28 @@ const index = () => {
               </p>
             </div>
             <div className="space-y-4">
-              {filteredjob.map((job: any) => (
+              {isLoading && (
+                <div className="bg-white rounded-lg shadow-sm p-8 flex items-center justify-center text-gray-600">
+                  <Loader2 className="h-6 w-6 animate-spin mr-2 text-blue-600" />
+                  Loading jobs...
+                </div>
+              )}
+              {!isLoading && error && (
+                <div className="bg-red-50 border border-red-100 text-red-700 rounded-lg p-6">
+                  {error}
+                </div>
+              )}
+              {!isLoading && !error && filteredjob.length === 0 && (
+                <div className="bg-white rounded-lg shadow-sm p-8 text-center">
+                  <h2 className="text-lg font-semibold text-gray-900">
+                    No jobs found
+                  </h2>
+                  <p className="text-gray-500 mt-1">
+                    Try clearing filters or post a new job.
+                  </p>
+                </div>
+              )}
+              {!isLoading && !error && filteredjob.map((job: any) => (
                 <div
                   key={job._id}
                   className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow"
@@ -308,21 +338,21 @@ const index = () => {
                       <PlayCircle className="h-5 w-5" />
                       <div>
                         <p className="text-sm font-medium">Category</p>
-                        <p className="text-sm">{job.category}</p>
+                        <p className="text-sm">{job.category || "N/A"}</p>
                       </div>
                     </div>
                     <div className="flex items-center space-x-2 text-gray-600">
                       <Pin className="h-5 w-5" />
                       <div>
                         <p className="text-sm font-medium">Location</p>
-                        <p className="text-sm">{job.location}</p>
+                        <p className="text-sm">{job.location || "N/A"}</p>
                       </div>
                     </div>
                     <div className="flex items-center space-x-2 text-gray-600">
                       <DollarSign className="h-5 w-5" />
                       <div>
                         <p className="text-sm font-medium">CTC</p>
-                        <p className="text-sm">{job.CTC}</p>
+                        <p className="text-sm">{job.CTC || "N/A"}</p>
                       </div>
                     </div>
                   </div>

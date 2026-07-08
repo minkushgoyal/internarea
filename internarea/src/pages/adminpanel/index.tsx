@@ -1,19 +1,66 @@
-import React from 'react'
+import { API_URL } from '@/config/api';
+import axios from 'axios';
+import React, { useEffect, useState } from 'react'
 import { 
   Briefcase, 
   Mail, 
   Send,
   Users,
   BarChart,
-  Settings
+  Settings,
+  Loader2
 } from 'lucide-react';
 import Link from 'next/link';
 const index = () => {
+    const [counts, setCounts] = useState({
+      applications: 0,
+      jobs: 0,
+      internships: 0,
+      users: 0,
+    });
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+      const fetchCounts = async () => {
+        try {
+          setIsLoading(true);
+          setError("");
+          const [applicationsRes, jobsRes, internshipsRes] = await Promise.all([
+            axios.get(`${API_URL}/application`),
+            axios.get(`${API_URL}/job`),
+            axios.get(`${API_URL}/internship`),
+          ]);
+
+          const applications = Array.isArray(applicationsRes.data) ? applicationsRes.data : [];
+          const uniqueUsers = new Set(
+            applications
+              .map((application: any) => application.user?.email || application.user?.name)
+              .filter(Boolean)
+          );
+
+          setCounts({
+            applications: applications.length,
+            jobs: Array.isArray(jobsRes.data) ? jobsRes.data.length : 0,
+            internships: Array.isArray(internshipsRes.data) ? internshipsRes.data.length : 0,
+            users: uniqueUsers.size,
+          });
+        } catch (error) {
+          console.error(error);
+          setError("Unable to load dashboard stats.");
+        } finally {
+          setIsLoading(false);
+        }
+      };
+
+      fetchCounts();
+    }, []);
+
     const stats = [
-        { label: 'Total Applications', value: '2,345', change: '+12%', changeType: 'positive' },
-        { label: 'Active Jobs', value: '45', change: '+3%', changeType: 'positive' },
-        { label: 'Active Internships', value: '89', change: '+24%', changeType: 'positive' },
-        { label: 'Conversion Rate', value: '5.25%', change: '-1.3%', changeType: 'negative' },
+        { label: 'Total Applications', value: counts.applications, change: 'Live', changeType: 'positive' },
+        { label: 'Active Jobs', value: counts.jobs, change: 'Live', changeType: 'positive' },
+        { label: 'Active Internships', value: counts.internships, change: 'Live', changeType: 'positive' },
+        { label: 'Known Users', value: counts.users, change: 'From applications', changeType: 'positive' },
       ];
     
       const menuItems = [
@@ -72,6 +119,11 @@ const index = () => {
       </div>
 
       {/* Stats */}
+      {error && (
+        <div className="mb-6 bg-red-50 border border-red-100 text-red-700 rounded-lg p-4">
+          {error}
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         {stats.map((stat, index) => (
           <div
@@ -85,7 +137,11 @@ const index = () => {
                     {stat.label}
                   </p>
                   <p className="mt-1 text-3xl font-semibold text-gray-900">
-                    {stat.value}
+                    {isLoading ? (
+                      <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                    ) : (
+                      stat.value
+                    )}
                   </p>
                 </div>
                 <div className={`${

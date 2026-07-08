@@ -4,34 +4,20 @@ const router = express.Router();
 const Job = require("../Model/Job");
 
 router.post("/", async (req, res) => {
-  const jobdata = new Job({
-    title: req.body.title,
-    company: req.body.company,
-    location: req.body.location,
-    Experience: req.body.Experience,
-    category: req.body.category,
-    aboutCompany: req.body.aboutCompany,
-    aboutJob: req.body.aboutJob,
-    whoCanApply: req.body.whoCanApply,
-    perks: req.body.perks,
-    AdditionalInfo: req.body.AdditionalInfo,
-    CTC: req.body.CTC,
-    StartDate: req.body.StartDate,
-  });
-  await jobdata.save().then((data)=>{
-    res.send(data)
-  }).catch((error)=>{
-    console.log(error)
-  })
+  try {
+    const data = await Job.create(req.body);
+    res.status(201).json(data);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
 });
 
 router.get("/", async (req, res) => {
   try {
-    const data = await Job.find();
-    res.json(data).status(200);
+    const data = await Job.find().sort({ createdAt: -1 });
+    res.status(200).json(data);
   } catch (error) {
-    console.log(error);
-    res.status(404).json({ error: "internal server error" });
+    res.status(500).json({ error: "Failed to fetch jobs" });
   }
 });
 router.get("/:id", async (req, res) => {
@@ -39,12 +25,12 @@ router.get("/:id", async (req, res) => {
   try {
     const data = await Job.findById(id);
     if (!data) {
-      res.status(404).json({ error: "Jobs not found" });
+      return res.status(404).json({ error: "Job not found" });
     }
-    res.json(data).status(200);
+    res.status(200).json(data);
   } catch (error) {
-    console.log(error);
-    res.status(404).json({ error: "internal server error" });
+    const status = error.name === "CastError" ? 400 : 500;
+    res.status(status).json({ error: status === 400 ? "Invalid job ID" : "Failed to fetch job" });
   }
 });
-module.exports=router
+module.exports = router;

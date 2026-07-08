@@ -1,32 +1,36 @@
+import { API_URL } from "@/config/api";
 import axios from "axios";
 import { Building2, Calendar, FileText, Loader2, User } from "lucide-react";
 import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 
-const index = () => {
+const DetailApplication = () => {
   const router = useRouter();
   const { id } = router.query;
-  const [loading, setloading] = useState(false);
-  const [data, setdata] = useState<any>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [data, setData] = useState<any>(null);
+
   useEffect(() => {
-    const fetchdata = async () => {
+    if (typeof id !== "string") return;
+
+    const fetchData = async () => {
       try {
-        setloading(true);
-        const res = await axios.get(
-          `https://internshala-clone-y2p2.onrender.com/api/application/${id}`
-        );
-        console.log(res.data);
-        setdata(res.data);
+        setLoading(true);
+        setError("");
+        const res = await axios.get(`${API_URL}/application/${id}`);
+        setData(res.data);
       } catch (error) {
-        console.log(error);
+        console.error(error);
+        setError("Unable to load application details.");
       } finally {
-        setloading(false);
+        setLoading(false);
       }
     };
-    if (id) {
-      fetchdata();
-    }
+
+    fetchData();
   }, [id]);
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -37,18 +41,48 @@ const index = () => {
       </div>
     );
   }
+
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-red-600">
+        {error}
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-gray-600">
+        Application not found.
+      </div>
+    );
+  }
+
+  const appliedDate = data.createdAt
+    ? new Date(data.createdAt).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
+    : "N/A";
+
   return (
     <div className="min-h-screen bg-gray-50 py-12">
-      <section key={data._id} className="max-w-6xl mx-auto px-4">
+      <section className="max-w-6xl mx-auto px-4">
         <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Image Section */}
-            <div className="relative">
-              <img
-                alt="Applicant photo"
-                className="w-full h-full object-cover"
-                src={data?.user?.photo}
-              />
+            <div className="relative min-h-[320px] bg-gray-100">
+              {data.user?.photo ? (
+                <img
+                  alt="Applicant photo"
+                  className="w-full h-full object-cover"
+                  src={data.user.photo}
+                />
+              ) : (
+                <div className="h-full min-h-[320px] flex items-center justify-center">
+                  <User className="w-20 h-20 text-gray-400" />
+                </div>
+              )}
               {data.status && (
                 <div
                   className={`absolute top-4 right-4 px-4 py-2 rounded-full ${
@@ -66,16 +100,16 @@ const index = () => {
               )}
             </div>
 
-            {/* Content Section */}
             <div className="p-8">
               <div className="mb-8">
                 <div className="flex items-center mb-6">
                   <Building2 className="w-5 h-5 text-blue-600 mr-2" />
                   <h2 className="text-sm font-medium text-gray-500">Company</h2>
                 </div>
-                <h1 className="text-2xl font-bold text-gray-900 mb-4">
-                  {data.company}
+                <h1 className="text-2xl font-bold text-gray-900 mb-2">
+                  {data.company || "N/A"}
                 </h1>
+                <p className="text-gray-500">{data.category || "N/A"}</p>
               </div>
 
               <div className="mb-8">
@@ -86,11 +120,11 @@ const index = () => {
                   </h2>
                 </div>
                 <p className="text-gray-600 leading-relaxed">
-                  {data.coverLetter}
+                  {data.coverLetter || "No cover letter provided."}
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-6 mb-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
                 <div>
                   <div className="flex items-center mb-2">
                     <Calendar className="w-5 h-5 text-blue-600 mr-2" />
@@ -98,13 +132,7 @@ const index = () => {
                       Application Date
                     </span>
                   </div>
-                  <p className="text-gray-900 font-semibold">
-                    {new Date(data.createdAt).toLocaleDateString("en-US", {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })}
-                  </p>
+                  <p className="text-gray-900 font-semibold">{appliedDate}</p>
                 </div>
 
                 <div>
@@ -115,7 +143,10 @@ const index = () => {
                     </span>
                   </div>
                   <p className="text-gray-900 font-semibold">
-                    {data.user?.name}
+                    {data.user?.name || "Unknown applicant"}
+                  </p>
+                  <p className="text-sm text-gray-500">
+                    {data.user?.email || "No email available"}
                   </p>
                 </div>
               </div>
@@ -127,4 +158,4 @@ const index = () => {
   );
 };
 
-export default index;
+export default DetailApplication;

@@ -1,4 +1,5 @@
 import axios from "axios";
+import { API_URL } from "@/config/api";
 import { User, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
@@ -26,10 +27,7 @@ const index = () => {
     }
     try {
       setisloading(true);
-      const res = await axios.post(
-        "https://internshala-clone-y2p2.onrender.com/api/admin/adminlogin",
-        formadata
-      );
+      await axios.post(`${API_URL}/admin/adminlogin`, formadata);
       toast.success("logged in successfuly");
       router.push("/adminpanel");
     } catch (error) {

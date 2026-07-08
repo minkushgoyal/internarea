@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import axios from "axios";
+import { API_URL } from "@/config/api";
 
 export default function SvgSlider() {
   const categories = [
@@ -119,8 +120,8 @@ export default function SvgSlider() {
     const fetchdata = async () => {
       try {
         const [internshipres, jobres] = await Promise.all([
-          axios.get("https://internshala-clone-y2p2.onrender.com/api/internship"),
-          axios.get("https://internshala-clone-y2p2.onrender.com/api/job"),
+          axios.get(`${API_URL}/internship`),
+          axios.get(`${API_URL}/job`),
         ]);
         setinternship(internshipres.data);
         setjob(jobres.data);
@@ -297,7 +298,7 @@ export default function SvgSlider() {
                 Internship
               </span>
               <Link
-                href={`/detailiternship/${internship._id}`}
+                href={`/detailinternship/${internship._id}`}
                 className="text-blue-600 hover:text-blue-700 flex items-center gap-1"
               >
                 View details
@@ -343,7 +344,7 @@ export default function SvgSlider() {
                   Jobs
                 </span>
                 <Link
-                  href={`/detailInternship?q=${job._id}`}
+                  href={`/detailjob/${job._id}`}
                   className="text-blue-600 hover:text-blue-700 flex items-center gap-1"
                 >
                   View details

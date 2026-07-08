@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
+import { API_URL } from "@/config/api";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 // export const internships = [
@@ -74,14 +75,22 @@ import { toast } from "react-toastify";
 const index = () => {
   const router = useRouter();
   const { id } = router.query;
-  const [internshipData,setinternship]=useState<any>([])
+  const [internshipData,setinternship]=useState<any>(null)
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
   useEffect(()=>{
+    if (typeof id !== "string") return;
     const fetchdata=async()=>{
       try {
-        const res=await axios.get( `https://internshala-clone-y2p2.onrender.com/api/internship/${id}`)     
+        setIsLoading(true);
+        setError("");
+        const res = await axios.get(`${API_URL}/internship/${id}`);
         setinternship(res.data)
       } catch (error) {
         console.log(error)
+        setError("Unable to load internship details.");
+      } finally {
+        setIsLoading(false);
       }
     }
     fetchdata()
@@ -90,10 +99,24 @@ const index = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [coverLetter, setCoverLetter] = useState("");
   const user=useSelector(selectuser)
-  if (!internshipData) {
+  if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-red-600">
+        {error}
+      </div>
+    );
+  }
+  if (!internshipData) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-gray-600">
+        Internship not found.
       </div>
     );
   }
@@ -115,7 +138,7 @@ const index = () => {
         Application:id,
         availability
       }
-      await axios.post("https://internshala-clone-y2p2.onrender.com/api/application",applicationdata)
+      await axios.post(`${API_URL}/application`, applicationdata)
       toast.success("Application submit successfully")
       router.push('/internship')
     } catch (error) {
@@ -153,7 +176,7 @@ const index = () => {
           <div className="mt-4 flex items-center space-x-2">
             <Clock className="h-4 w-4 text-green-500" />
             <span className="text-green-500 text-sm">
-              Posted on {internshipData.createdAt}
+              Posted on {internshipData.createdAt ? new Date(internshipData.createdAt).toLocaleDateString() : "N/A"}
             </span>
           </div>
         </div>

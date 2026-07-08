@@ -1,17 +1,17 @@
 import axios from "axios";
 import {
   ArrowUpRight,
-  Calendar,
   Clock,
   DollarSign,
   Filter,
+  Loader2,
   Pin,
   PlayCircle,
-  Pointer,
   X,
 } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
+import { API_URL } from "@/config/api";
 // const internshipData = [
 //   {
 //     _id: "1",
@@ -46,6 +46,8 @@ import React, { useEffect, useState } from "react";
 // ];
 const index = () => {
   const [filteredInternships, setfilteredInternships] = useState<any>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
   const [isFiltervisible, setisFiltervisible] = useState(false);
   const [filter, setfilters] = useState({
     category: "",
@@ -54,25 +56,31 @@ const index = () => {
     partTime: false,
     stipend: 50,
   });
-  const [internshipData,setinternship]=useState<any>([])
-  useEffect(()=>{
-    const fetchdata=async()=>{
-      try {
-        const res=await axios.get( "https://internshala-clone-y2p2.onrender.com/api/internship")     
-        setinternship(res.data)
-        setfilteredInternships(res.data)
-      } catch (error) {
-        console.log(error)
-      }
-    }
-    fetchdata()
-  },[])
+  const [internshipData, setinternship] = useState<any>([]);
   useEffect(() => {
-    const filtered = internshipData.filter((internship:any) => {
-      const matchesCategory = internship.category
+    const fetchdata = async () => {
+      try {
+        setIsLoading(true);
+        setError("");
+        const res = await axios.get(`${API_URL}/internship`);
+        const internships = Array.isArray(res.data) ? res.data : [];
+        setinternship(internships);
+        setfilteredInternships(internships);
+      } catch (error) {
+        console.log(error);
+        setError("Unable to load internships.");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchdata();
+  }, []);
+  useEffect(() => {
+    const filtered = internshipData.filter((internship: any) => {
+      const matchesCategory = (internship.category || "")
         .toLowerCase()
         .includes(filter.category.toLowerCase());
-      const matchesLocation = internship.location
+      const matchesLocation = (internship.location || "")
         .toLowerCase()
         .includes(filter.location.toLowerCase());
       return matchesCategory && matchesLocation;
@@ -206,7 +214,28 @@ const index = () => {
               </p>
             </div>
             <div className="space-y-4">
-              {filteredInternships.map((internship: any) => (
+              {isLoading && (
+                <div className="bg-white rounded-lg shadow-sm p-8 flex items-center justify-center text-gray-600">
+                  <Loader2 className="h-6 w-6 animate-spin mr-2 text-blue-600" />
+                  Loading internships...
+                </div>
+              )}
+              {!isLoading && error && (
+                <div className="bg-red-50 border border-red-100 text-red-700 rounded-lg p-6">
+                  {error}
+                </div>
+              )}
+              {!isLoading && !error && filteredInternships.length === 0 && (
+                <div className="bg-white rounded-lg shadow-sm p-8 text-center">
+                  <h2 className="text-lg font-semibold text-gray-900">
+                    No internships found
+                  </h2>
+                  <p className="text-gray-500 mt-1">
+                    Try clearing filters or post a new internship.
+                  </p>
+                </div>
+              )}
+              {!isLoading && !error && filteredInternships.map((internship: any) => (
                 <div
                   key={internship._id}
                   className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow"
@@ -225,28 +254,28 @@ const index = () => {
                       <PlayCircle className="h-5 w-5" />
                       <div>
                         <p className="text-sm font-medium">Start Date</p>
-                        <p className="text-sm">{internship.startDate}</p>
+                        <p className="text-sm">{internship.startDate || "N/A"}</p>
                       </div>
                     </div>
                     <div className="flex items-center space-x-2 text-gray-600">
                       <Pin className="h-5 w-5" />
                       <div>
                         <p className="text-sm font-medium">Location</p>
-                        <p className="text-sm">{internship.location}</p>
+                        <p className="text-sm">{internship.location || "N/A"}</p>
                       </div>
                     </div>
                     <div className="flex items-center space-x-2 text-gray-600">
                       <DollarSign className="h-5 w-5" />
                       <div>
                         <p className="text-sm font-medium">Stipend</p>
-                        <p className="text-sm">{internship.stipend}</p>
+                        <p className="text-sm">{internship.stipend || "N/A"}</p>
                       </div>
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-2">
                       <span className="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm">
-                        Internship
+                        {internship.category || "Internship"}
                       </span>
                       <div className="flex items-center space-x-1 text-green-600">
                         <Clock className="h-4 w-4" />
@@ -254,7 +283,7 @@ const index = () => {
                       </div>
                     </div>
                     <Link
-                      href={`/detailiternship/${internship._id}`}
+                      href={`/detailinternship/${internship._id}`}
                       className="text-blue-600 hover:text-blue-700 font-medium"
                     >
                       View Details
@@ -354,7 +383,6 @@ const index = () => {
                 </div>
               </div>
             </div>
-           
           </div>
         </div>
       )}

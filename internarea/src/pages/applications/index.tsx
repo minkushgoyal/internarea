@@ -3,6 +3,7 @@ import {
   Building2,
   Calendar,
   CheckCircle2,
+  Loader2,
   Mail,
   Tag,
   User,
@@ -11,6 +12,7 @@ import {
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import { API_URL } from "@/config/api";
 // const Applications = [
 //   {
 //     _id: "1",
@@ -39,7 +41,7 @@ import { toast } from "react-toastify";
 // ];
 const getStatusColor = (status: any) => {
   switch (status.toLowerCase()) {
-    case "approved":
+    case "accepted":
       return "bg-green-100 text-green-800";
     case "rejected":
       return "bg-red-100 text-red-800";
@@ -51,13 +53,20 @@ const index = () => {
   const [searchTerm, setsearchTerm] = useState("");
   const [filter, setFilter] = useState("all");
   const [data, setdata] = useState<any>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
   useEffect(() => {
     const fetchdata = async () => {
       try {
-        const res = await axios.get("https://internshala-clone-y2p2.onrender.com/api/application");
-        setdata(res.data);
+        setIsLoading(true);
+        setError("");
+        const res = await axios.get(`${API_URL}/application`);
+        setdata(Array.isArray(res.data) ? res.data : []);
       } catch (error) {
         console.log(error);
+        setError("Unable to load applications.");
+      } finally {
+        setIsLoading(false);
       }
     };
     fetchdata();
@@ -65,16 +74,16 @@ const index = () => {
   // console.log(data);
   const filteredapplications = data.filter((application: any) => {
     const searchmatch =
-      application.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      application.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      application.user.name.toLowerCase().includes(searchTerm.toLowerCase());
+      (application.company || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (application.category || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (application.user?.name || "").toLowerCase().includes(searchTerm.toLowerCase());
     if (filter === "all") return searchmatch;
     return searchmatch && application.status.toLowerCase() === filter;
   });
   const handleacceptandreject = async (id: any, action: any) => {
     try {
       const res = await axios.put(
-        `https://internshala-clone-y2p2.onrender.com/api/application/${id}`,
+        `${API_URL}/application/${id}`,
         { action }
       );
       const updateappliacrtion = data.map((app: any) =>
@@ -136,14 +145,14 @@ const index = () => {
                   Pending
                 </button>
                 <button
-                  onClick={() => setFilter("approved")}
+                  onClick={() => setFilter("accepted")}
                   className={`px-4 py-2 rounded-lg text-sm font-medium ${
-                    filter === "approved"
+                    filter === "accepted"
                       ? "bg-green-100 text-green-800"
                       : "bg-gray-100 text-gray-800"
                   }`}
                 >
-                  Approved
+                  Accepted
                 </button>
                 <button
                   onClick={() => setFilter("rejected")}
@@ -196,7 +205,31 @@ const index = () => {
                 </tr>
               </thead>
               <tbody>
-                {filteredapplications.map((application: any) => (
+                {isLoading && (
+                  <tr>
+                    <td colSpan={5} className="px-6 py-8 text-center text-gray-600">
+                      <div className="flex items-center justify-center">
+                        <Loader2 className="h-5 w-5 animate-spin mr-2 text-blue-600" />
+                        Loading applications...
+                      </div>
+                    </td>
+                  </tr>
+                )}
+                {!isLoading && error && (
+                  <tr>
+                    <td colSpan={5} className="px-6 py-8 text-center text-red-600">
+                      {error}
+                    </td>
+                  </tr>
+                )}
+                {!isLoading && !error && filteredapplications.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
+                      No applications found.
+                    </td>
+                  </tr>
+                )}
+                {!isLoading && !error && filteredapplications.map((application: any) => (
                   <tr key={application._id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
@@ -205,11 +238,11 @@ const index = () => {
                         </div>
                         <div className="ml-4">
                           <div className="text-sm font-medium text-gray-900">
-                            {application.company}
+                            {application.company || "N/A"}
                           </div>
                           <div className="flex items-center text-sm text-gray-500">
                             <Tag className="h-4 w-4 mr-1" />
-                            {application.category}
+                            {application.category || "N/A"}
                           </div>
                         </div>
                       </div>
@@ -221,10 +254,10 @@ const index = () => {
                         </div>
                         <div className="ml-4">
                           <div className="text-sm font-medium text-gray-900">
-                            {application.user.name}
+                            {application.user?.name || "Unknown applicant"}
                           </div>
                           <div className="text-sm text-gray-500">
-                            {application.user.email}
+                            {application.user?.email || "No email"}
                           </div>
                         </div>
                       </div>
@@ -233,9 +266,9 @@ const index = () => {
                       <div className="flex items-center text-sm text-gray-500">
                         <Calendar className="h-4 w-4 mr-1" />
                         {
-                          new Date(application.createdAt)
+                          application.createdAt ? new Date(application.createdAt)
                             .toISOString()
-                            .split("T")[0]
+                            .split("T")[0] : "N/A"
                         }
                       </div>
                     </td>

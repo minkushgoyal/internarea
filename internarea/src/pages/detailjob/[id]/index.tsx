@@ -4,8 +4,6 @@ import React, { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   Book,
-  Calendar,
-  Cat,
   Clock,
   DollarSign,
   ExternalLink,
@@ -13,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import axios from "axios";
+import { API_URL } from "@/config/api";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
 import { selectuser } from "@/Feature/Userslice";
@@ -120,14 +119,22 @@ const index = () => {
   const user=useSelector(selectuser)
   const router = useRouter();
   const { id } = router.query;
-  const [jobdata, setjob] = useState<any>([]);
+  const [jobdata, setjob] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
   useEffect(() => {
+    if (typeof id !== "string") return;
     const fetchdata = async () => {
       try {
-        const res = await axios.get(`https://internshala-clone-y2p2.onrender.com/api/job/${id}`);
+        setIsLoading(true);
+        setError("");
+        const res = await axios.get(`${API_URL}/job/${id}`);
         setjob(res.data);
       } catch (error) {
         console.log(error);
+        setError("Unable to load job details.");
+      } finally {
+        setIsLoading(false);
       }
     };
     fetchdata();
@@ -136,10 +143,24 @@ const index = () => {
   const [availability, setAvailability] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [coverLetter, setCoverLetter] = useState("");
-  if (!jobdata) {
+  if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-red-600">
+        {error}
+      </div>
+    );
+  }
+  if (!jobdata) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-gray-600">
+        Job not found.
       </div>
     );
   }
@@ -162,7 +183,7 @@ const index = () => {
         availability,
       };
       await axios.post(
-        "https://internshala-clone-y2p2.onrender.com/api/application",
+        `${API_URL}/application`,
         applicationdata
       );
       toast.success("Application submit successfully");
@@ -202,7 +223,7 @@ const index = () => {
           <div className="mt-4 flex items-center space-x-2">
             <Clock className="h-4 w-4 text-green-500" />
             <span className="text-green-500 text-sm">
-              Posted on {jobdata.createAt}
+              Posted on {jobdata.createdAt ? new Date(jobdata.createdAt).toLocaleDateString() : "N/A"}
             </span>
           </div>
         </div>

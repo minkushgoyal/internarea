@@ -1,4 +1,3 @@
-import { User, Lock } from "lucide-react";
 import React, { useState } from "react";
 import {
   Briefcase,
@@ -13,6 +12,7 @@ import {
 import { toast } from "react-toastify";
 import axios from "axios";
 import { useRouter } from "next/navigation";
+import { API_URL } from "@/config/api";
 const index = () => {
   const [formData, setFormData] = useState({
     title: "",
@@ -47,8 +47,8 @@ const index = () => {
     }
     try {
       setisloading(true);
-      const res = await axios.post("https://internshala-clone-y2p2.onrender.com/api/job", formData);
-      toast.success("job posted successfuly");
+      await axios.post(`${API_URL}/job`, formData);
+      toast.success("Job posted successfully");
       router.push("/adminpanel");
     } catch (error) {
       console.log(error);
