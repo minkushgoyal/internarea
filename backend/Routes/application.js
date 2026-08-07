@@ -1,10 +1,27 @@
 const express = require("express");
 const router = express.Router();
 const Application = require("../Model/Application");
+const Resume = require("../Model/Resume");
 
 router.post("/", async (req, res) => {
   try {
-    const data = await Application.create(req.body);
+    const userId = req.body.user?.uid || req.body.user?.email;
+    let resume = req.body.resume;
+
+    if (!resume && userId) {
+      const activeResume = await Resume.findOne({ userId, isActive: true }).sort({
+        createdAt: -1,
+      });
+      if (activeResume) {
+        resume = {
+          resumeId: activeResume._id,
+          pdfDataUrl: activeResume.pdfDataUrl,
+          fullName: activeResume.fullName,
+        };
+      }
+    }
+
+    const data = await Application.create({ ...req.body, resume });
     res.status(201).json(data);
   } catch (error) {
     res.status(400).json({ error: error.message });

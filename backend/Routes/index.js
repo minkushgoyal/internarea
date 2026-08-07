@@ -5,6 +5,10 @@ const intern = require("./internship");
 const job = require("./job");
 const application = require("./application");
 const publicRoutes = require("./public");
+const auth = require("./auth");
+const subscription = require("./subscription");
+const resume = require("./resume");
+const language = require("./language");
 
 router.use("/admin", admin);
 router.use("/internship", intern);
@@ -15,5 +19,9 @@ router.use("/application", application);
 console.log("Application Routes Loaded");
 router.use("/public", publicRoutes);
 console.log("Public Space Routes Loaded");
+router.use("/auth", auth);
+router.use("/subscriptions", subscription);
+router.use("/resume", resume);
+router.use("/language", language);
 
 module.exports = router;

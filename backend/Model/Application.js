@@ -15,5 +15,6 @@ const Applicationipschema = new mongoose.Schema({
   },
   Application: Object,
   availability: String,
+  resume: Object,
 });
 module.exports = mongoose.model("Application", Applicationipschema);

@@ -124,6 +124,24 @@ const DetailApplication = () => {
                 </p>
               </div>
 
+              {data.resume?.pdfDataUrl && (
+                <div className="mb-8">
+                  <div className="flex items-center mb-4">
+                    <FileText className="w-5 h-5 text-blue-600 mr-2" />
+                    <h2 className="text-sm font-medium text-gray-500">
+                      Attached Resume
+                    </h2>
+                  </div>
+                  <a
+                    href={data.resume.pdfDataUrl}
+                    download={`${data.resume.fullName || "candidate"}-resume.pdf`}
+                    className="inline-flex rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+                  >
+                    Download Resume
+                  </a>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
                 <div>
                   <div className="flex items-center mb-2">
