@@ -1,20 +1,18 @@
-// Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
-// Your web app's Firebase configuration
+
 const firebaseConfig = {
-  apiKey: "AIzaSyDbYTYs_oSK2rvtzHxBCPFrqdXM-l7MokQ",
-  authDomain: "internshala-9e300.firebaseapp.com",
-  projectId: "internshala-9e300",
-  storageBucket: "internshala-9e300.firebasestorage.app",
-  messagingSenderId: "304425115290",
-  appId: "1:304425115290:web:1b0653f1acd4192b848923",
+  apiKey: "AIzaSyBaIFpMPk6jfUpzQQZpI1jkQ33ZUJiITk",
+  authDomain: "internarea-6b631.firebaseapp.com",
+  projectId: "internarea-6b631",
+  storageBucket: "internarea-6b631.firebasestorage.app",
+  messagingSenderId: "847817274480",
+  appId: "1:847817274480:web:e3e4b6246b3b374fba30b5",
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
+
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
+
 export { auth, provider };
