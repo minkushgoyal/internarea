@@ -1,16 +1,27 @@
-const axios = require("axios");
+const nodemailer = require("nodemailer");
+
+const transporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST,
+  port: Number(process.env.SMTP_PORT),
+  secure: false,
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  },
+});
 
 const sendEmail = async ({ to, subject, text }) => {
-  if (process.env.EMAIL_WEBHOOK_URL) {
-    await axios.post(process.env.EMAIL_WEBHOOK_URL, { to, subject, text });
-    return { delivered: true, mode: "webhook" };
-  }
+  await transporter.sendMail({
+    from: process.env.EMAIL_FROM,
+    to,
+    subject,
+    text,
+  });
 
-  console.log("Email service not configured. Console email fallback:");
-  console.log(`To: ${to || "not provided"}`);
-  console.log(`Subject: ${subject}`);
-  console.log(text);
-  return { delivered: false, mode: "console" };
+  return {
+    delivered: true,
+    mode: "smtp",
+  };
 };
 
 module.exports = { sendEmail };
